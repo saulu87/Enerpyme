@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENERPYME | Gestión financiera energética</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #f0fdfa;
+      --secondary: #2563eb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #0284c7 100%);
+      color: #ffffff;
+      padding: 26px 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.18);
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.4px; }
+    header p { margin: 0; opacity: 0.95; font-size: 15px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    .topbar-note { font-size: 14px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #cbd5e1; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+    .hint {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 8px 0 12px;
+    }
+    .radio-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn {
+      border: none;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    .alert-box {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      margin: 12px 0;
+    }
+    .auto-box {
+      background: #f0fdfa;
+      border-left: 5px solid #0d9488;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #134e4a;
+      margin-bottom: 16px;
+    }
+    details {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+    summary { font-weight: 600; cursor: pointer; color: var(--primary-dark); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    td.num, th.num { text-align: right; }
+
+    .plot-box {
+      width: 100%;
+      min-height: 430px;
+      margin-top: 14px;
+    }
+    .conclusion {
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-top: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .conclusion-badge {
+      display: inline-block;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .conclusion-main {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 10px;
+    }
+    .conclusion-bullets { font-size: 14px; line-height: 1.65; color: #1e293b; }
+
+    .tone-teal  { background: #f0fdfa; border-left: 6px solid #0d9488; color: #134e4a; }
+    .tone-teal .conclusion-badge { background: #0f766e; }
+    .tone-amber { background: #fffbeb; border-left: 6px solid #d97706; color: #78350f; }
+    .tone-amber .conclusion-badge { background: #b45309; }
+    .tone-red   { background: #fef2f2; border-left: 6px solid #dc2626; color: #7f1d1d; }
+    .tone-red .conclusion-badge { background: #b91c1c; }
+    .tone-blue  { background: #eff6ff; border-left: 6px solid #2563eb; color: #1e3a8a; }
+    .tone-blue .conclusion-badge { background: #1d4ed8; }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ ENERPYME</h1>
+    <p>Gestión financiera de continuidad energética para PYMES · Evaluación de impacto mensual y rentabilidad de respaldo</p>
+  </header>
+
+  <div class="topbar">
+    <div class="topbar-note">
+      <strong>Regla de temporalidad:</strong> el diagnóstico principal siempre representa <strong>UN MES CALENDARIO</strong>. No mezcles cifras diarias o semanales con mensuales.
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="loadFullDemo()">✨ Cargar caso de demostración completo (100% conciliado)</button>
+      <button class="btn btn-secondary" onclick="resetAll()">Restablecer valores</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab-diag', this)">📊 Diagnóstico mensual</button>
+    <button class="tab-btn" onclick="openTab('tab-events', this)">🗓️ Registro de interrupciones</button>
+    <button class="tab-btn" onclick="openTab('tab-invest', this)">🔋 Evaluar inversión</button>
+    <button class="tab-btn" onclick="openTab('tab-comp', this)">⚖️ Comparar alternativas</button>
+    <button class="tab-btn" onclick="openTab('tab-guide', this)">📘 Guía y criterios</button>
+  </div>
+
+  <!-- ==================== TAB 1: DIAGNÓSTICO ==================== -->
+  <div id="tab-diag" class="tab-panel active">
+    <div class="card">
+      <h2>1. Identificación del comercio y período</h2>
+      <div class="grid-3">
+        <div>
+          <label for="bizName">Nombre del comercio</label>
+          <input type="text" id="bizName" value="Minimarket Demo" />
+        </div>
+        <div>
+          <label for="refMonth">Mes de referencia</label>
+          <select id="refMonth">
+            <option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option>
+            <option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option>
+            <option>Septiembre</option><option>Octubre</option><option selected>Noviembre</option><option>Diciembre</option>
+          </select>
+        </div>
+        <div>
+          <label for="refYear">Año</label>
+          <select id="refYear">
+            <option>2024</option><option>2025</option><option selected>2026</option><option>2027</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Interrupciones y disponibilidad de respaldo</h2>
+      <div class="radio-group">
+        <label class="radio-pill">
+          <input type="radio" name="hasGen" value="yes" checked onchange="toggleGenerator()" />
+          Sí, la empresa cuenta con planta eléctrica
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="hasGen" value="no" onchange="toggleGenerator()" />
+          No, la empresa NO tiene planta eléctrica
+        </label>
+      </div>
+
+      <div id="noGenAlert" class="alert-box" style="display:none;">
+        <strong>ℹ️ Modo Empresa sin Planta Eléctrica activado:</strong> Los campos exclusivos del generador se fijaron en <strong>0</strong>. Registra tus <strong>otros costos de respaldo</strong> (hielo, baterías, fletes), el <strong>inventario dañado</strong> y las <strong>ventas afectadas</strong>. Al calcular, el sistema estimará automáticamente cuánto ahorrarías comprando un inversor, planta o sistema solar.
+      </div>
+
+      <div class="grid-4">
+        <div>
+          <label for="outageHours">Horas sin electricidad (h/mes)</label>
+          <input type="number" id="outageHours" value="40" min="0" step="0.5" />
+          <span class="hint">Suma acumulada del mes.</span>
+        </div>
+        <div>
+          <label for="genHours">Horas de uso del generador (h/mes)</label>
+          <input type="number" id="genHours" value="32" min="0" step="0.5" />
+          <span class="hint">Total de horas encendida la planta.</span>
+        </div>
+        <div>
+          <label for="litersHour">Consumo generador (litros/hora)</label>
+          <input type="number" id="litersHour" value="2.50" min="0" step="0.1" />
+          <span class="hint">Consumo promedio por hora.</span>
+        </div>
+        <div>
+          <label for="fuelPrice">Precio combustible (USD/litro)</label>
+          <input type="number" id="fuelPrice" value="0.50" min="0" step="0.05" />
+          <span class="hint">Acepta decimales (ej. 0.50 USD/L).</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Costos del mes (Respaldo y servicio público)</h2>
+      <details>
+        <summary>📘 ¿Qué debo incluir exactamente en cada costo del mes? (Haz clic para desplegar)</summary>
+        <ul>
+          <li><strong>Mantenimiento y reparaciones (USD/mes):</strong> Cambio de aceite y filtros (aire, aceite, combustible), bujías, revisión/carga de batería de arranque, limpieza de carburador/inyectores y servicio técnico del generador.</li>
+          <li><strong>Otros costos de respaldo (USD/mes):</strong> Fletes o traslados para buscar combustible, bidones, alquiler puntual de equipos, compra de hielo o cavas de emergencia, recarga de baterías/UPS o extensiones.</li>
+          <li><strong>Factura eléctrica (USD/mes):</strong> Cobro mensual del servicio público (Corpoelec) por consumo en horas con luz y cargos fijos. <em>Se muestra aparte porque es un gasto base normal, no una pérdida por apagón.</em></li>
+        </ul>
+      </details>
+
+      <div class="grid-3">
+        <div>
+          <label for="maintCost">Mantenimiento y reparaciones (USD/mes)</label>
+          <input type="number" id="maintCost" value="45" min="0" step="1" />
+          <span class="hint">Aceite, filtros, bujías o servicio técnico.</span>
+        </div>
+        <div>
+          <label for="otherCost">Otros costos de respaldo (USD/mes)</label>
+          <input type="number" id="otherCost" value="20" min="0" step="1" />
+          <span class="hint">Fletes de gasolina, hielo, baterías, alquiler.</span>
+        </div>
+        <div>
+          <label for="elecBill">Factura eléctrica mensual (USD/mes)</label>
+          <input type="number" id="elecBill" value="90" min="0" step="1" />
+          <span class="hint">Referencial; no se suma al impacto del apagón.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Consecuencias comerciales del mismo mes</h2>
+      <div class="grid-3">
+        <div>
+          <label for="damagedInv">Valor del inventario dañado (USD/mes)</label>
+          <input type="number" id="damagedInv" value="180" min="0" step="5" />
+          <span class="hint">Mercancía perdida por falta de refrigeración.</span>
+        </div>
+        <div>
+          <label for="affectedSales">Ventas potencialmente afectadas (USD/mes)</label>
+          <input type="number" id="affectedSales" value="880" min="0" step="10" />
+          <span class="hint">Ventas interrumpidas durante los cortes.</span>
+        </div>
+        <div>
+          <label for="recoveryPct">% ventas recuperadas después: <span id="recLabel">25%</span></label>
+          <input type="range" id="recoveryPct" min="0" max="100" step="5" value="25" oninput="document.getElementById('recLabel').textContent=this.value+'%'" />
+          <span class="hint">Porcentaje que se logró vender más tarde.</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="runDiagnosis()">Calcular diagnóstico mensual (y actualizar ahorros)</button>
+      </div>
+    </div>
+
+    <div id="diagResultCard" class="card" style="display:none;">
+      <div id="diagSummary"></div>
+      <div id="diagPlot" class="plot-box"></div>
+      <div id="diagConclusion"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: REGISTRO DE EVENTOS ==================== -->
+  <div id="tab-events" class="tab-panel">
+    <div class="card">
+      <h2>🗓️ Registro individual de interrupciones del mes</h2>
+      <p style="font-size:14px; color:#475569;">Documenta cada corte eléctrico dentro del mes analizado para detectar qué área sufre más y conciliar las horas con el Diagnóstico mensual.</p>
+      <div class="grid-4">
+        <div>
+          <label for="evDate">Fecha del evento</label>
+          <input type="date" id="evDate" value="2026-11-03" />
+        </div>
+        <div>
+          <label for="evDur">Duración del corte (horas)</label>
+          <input type="number" id="evDur" value="4.0" min="0" step="0.5" />
+        </div>
+        <div>
+          <label for="evArea">Área o equipo afectado</label>
+          <select id="evArea">
+            <option>Refrigeración</option>
+            <option>Iluminación</option>
+            <option>Punto de venta</option>
+            <option>Producción</option>
+            <option>Aire acondicionado</option>
+            <option>Toda la instalación</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label for="evImp">Impacto estimado (USD)</label>
+          <input type="number" id="evImp" value="95" min="0" step="5" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label for="evNotes">Observaciones</label>
+        <input type="text" id="evNotes" placeholder="Ej.: Corte vespertino; planta operó 3.0 h, pérdida parcial de lácteos..." />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addEventRow()">＋ Agregar evento</button>
+        <button class="btn btn-secondary" onclick="loadDemoEvents()">📥 Cargar los 8 eventos del caso demo (40 h / $945)</button>
+        <button class="btn btn-secondary" onclick="clearEvents()">Limpiar historial</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="evStatus" style="font-size:14.5px; margin-bottom:10px;">No hay eventos registrados aún.</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th class="num">Duración (h)</th>
+              <th>Área / equipo</th>
+              <th class="num">Impacto (USD)</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody id="evTableBody"></tbody>
+        </table>
+      </div>
+      <div id="evPlot" class="plot-box" style="display:none;"></div>
+      <div id="evConclusion"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: EVALUAR INVERSIÓN ==================== -->
+  <div id="tab-invest" class="tab-panel">
+    <div class="card">
+      <h2>🔋 Evaluación financiera de inversión individual</h2>
+      <div id="evalAutoBanner" class="auto-box"></div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label for="invOption">Alternativa evaluada (cambia aquí para actualizar el ahorro automáticamente)</label>
+          <select id="invOption" onchange="onChangeInvOption()">
+            <option value="Planta eléctrica eficiente">Planta eléctrica eficiente</option>
+            <option value="Inversor y baterías" selected>Inversor y baterías</option>
+            <option value="Sistema solar con baterías">Sistema solar con baterías</option>
+            <option value="Otra alternativa">Otra alternativa</option>
+          </select>
+        </div>
+        <div>
+          <label for="invHorizon">Horizonte de evaluación: <span id="invHorLabel">60 meses</span></label>
+          <input type="range" id="invHorizon" min="12" max="120" step="12" value="60" oninput="document.getElementById('invHorLabel').textContent=this.value+' meses'" />
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div>
+          <label for="invInitial">Inversión inicial (USD, pago único)</label>
+          <input type="number" id="invInitial" value="2500" min="0" step="50" />
+        </div>
+        <div>
+          <label for="invSaving">Ahorro bruto esperado (USD/mes) [Auto]</label>
+          <input type="number" id="invSaving" value="861" min="0" step="10" />
+          <span class="hint">Actualizado según Diagnóstico.</span>
+        </div>
+        <div>
+          <label for="invNewCost">Nuevos costos operación (USD/mes)</label>
+          <input type="number" id="invNewCost" value="45" min="0" step="5" />
+          <span class="hint">Mantenimiento o provisión baterías.</span>
+        </div>
+        <div>
+          <label for="invRate">Tasa anual efectiva de descuento (%)</label>
+          <input type="number" id="invRate" value="24" min="0" step="1" />
+          <span class="hint">Se convierte a tasa mensual efectiva.</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="runInvestmentEval()">Evaluar inversión</button>
+      </div>
+    </div>
+
+    <div id="invResultCard" class="card" style="display:none;">
+      <div id="invSummary"></div>
+      <div id="invPlot" class="plot-box"></div>
+      <div id="invConclusion"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: COMPARAR ALTERNATIVAS ==================== -->
+  <div id="tab-comp" class="tab-panel">
+    <div class="card">
+      <h2>⚖️ Comparación simultánea de alternativas</h2>
+      <div id="compAutoBanner" class="auto-box"></div>
+
+      <div class="grid-3" style="align-items:end; margin-bottom:16px;">
+        <div>
+          <label for="compHorizon">Horizonte común: <span id="compHorLabel">60 meses</span></label>
+          <input type="range" id="compHorizon" min="12" max="120" step="12" value="60" oninput="document.getElementById('compHorLabel').textContent=this.value+' meses'" />
+        </div>
+        <div>
+          <label for="compRate">Tasa anual efectiva (%)</label>
+          <input type="number" id="compRate" value="24" min="0" step="1" />
+        </div>
+        <div>
+          <button class="btn btn-secondary" style="width:100%;" onclick="syncAutoSavings()">🔄 Recalcular ahorros desde Diagnóstico</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="margin-bottom:0; background:#f8fafc;">
+          <h3 style="margin-top:0; font-size:15px; color:#0f766e;">Alternativa 1</h3>
+          <label>Nombre</label><input type="text" id="cName1" value="Planta eficiente" style="margin-bottom:8px;" />
+          <label>Inversión inicial (USD)</label><input type="number" id="cCost1" value="1800" style="margin-bottom:8px;" />
+          <label>Ahorro bruto (USD/mes) [Auto]</label><input type="number" id="cSave1" value="777" style="margin-bottom:8px;" />
+          <label>Nuevos costos (USD/mes)</label><input type="number" id="cNew1" value="65" />
+        </div>
+        <div class="card" style="margin-bottom:0; background:#f8fafc;">
+          <h3 style="margin-top:0; font-size:15px; color:#0f766e;">Alternativa 2</h3>
+          <label>Nombre</label><input type="text" id="cName2" value="Inversor + baterías" style="margin-bottom:8px;" />
+          <label>Inversión inicial (USD)</label><input type="number" id="cCost2" value="2500" style="margin-bottom:8px;" />
+          <label>Ahorro bruto (USD/mes) [Auto]</label><input type="number" id="cSave2" value="861" style="margin-bottom:8px;" />
+          <label>Nuevos costos (USD/mes)</label><input type="number" id="cNew2" value="45" />
+        </div>
+        <div class="card" style="margin-bottom:0; background:#f8fafc;">
+          <h3 style="margin-top:0; font-size:15px; color:#0f766e;">Alternativa 3</h3>
+          <label>Nombre</label><input type="text" id="cName3" value="Solar + baterías" style="margin-bottom:8px;" />
+          <label>Inversión inicial (USD)</label><input type="number" id="cCost3" value="6500" style="margin-bottom:8px;" />
+          <label>Ahorro bruto (USD/mes) [Auto]</label><input type="number" id="cSave3" value="901.50" style="margin-bottom:8px;" />
+          <label>Nuevos costos (USD/mes)</label><input type="number" id="cNew3" value="25" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="runComparison()">Comparar las tres alternativas</button>
+      </div>
+    </div>
+
+    <div id="compResultCard" class="card" style="display:none;">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Alternativa</th>
+              <th class="num">Inversión inicial</th>
+              <th class="num">Ahorro bruto/mes</th>
+              <th class="num">Ahorro neto/mes</th>
+              <th class="num">Recuperación simple</th>
+              <th class="num">VPN (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody"></tbody>
+        </table>
+      </div>
+      <div id="compPlot" class="plot-box"></div>
+      <div id="compConclusion"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: GUÍA Y CRITERIOS ==================== -->
+  <div id="tab-guide" class="tab-panel">
+    <div class="card">
+      <h2>📘 Guía metodológica y criterios financieros</h2>
+      <h3>1. Cálculo automático del Ahorro Bruto</h3>
+      <p>Al ejecutar el <strong>Diagnóstico mensual</strong>, el sistema descompone la pérdida mensual en tres bloques: <strong>Costos directos de respaldo actuales (C<sub>respaldo</sub>)</strong>, <strong>Pérdidas comerciales actuales (P<sub>comercial</sub> = merma + ventas no recuperadas)</strong> y <strong>Factura eléctrica normal (F<sub>luz</sub>)</strong>.</p>
+      <ul>
+        <li><strong>Planta eléctrica eficiente:</strong> 100 % C<sub>respaldo</sub> + 80 % P<sub>comercial</sub> <em>(requiere arranque manual en cortes breves; no reduce factura eléctrica)</em>.</li>
+        <li><strong>Inversor y baterías:</strong> 100 % C<sub>respaldo</sub> + 90 % P<sub>comercial</sub> <em>(transferencia instantánea; recarga desde la red)</em>.</li>
+        <li><strong>Sistema solar con baterías:</strong> 100 % C<sub>respaldo</sub> + 90 % P<sub>comercial</sub> + 45 % F<sub>luz</sub> <em>(respaldo continuo + generación diurna)</em>.</li>
+      </ul>
+
+      <h3>2. Homogeneidad temporal y Valor Presente Neto (VPN)</h3>
+      <p>La tasa anual efectiva introducida (<em>TEA</em>) se convierte internamente a su tasa mensual efectiva equivalente mediante la fórmula: <strong>TEM = (1 + TEA)<sup>1/12</sup> − 1</strong>, descontando cada flujo neto mensual al final de cada período.</p>
+    </div>
+  </div>
+
+  <footer>
+    ENERPYME · Versión Web Estática · Prototipo académico de gestión financiera energética
+  </footer>
+</div>
+
+<script>
+  const state = {
+    directBackup: 105.0,
+    commercialLoss: 840.0,
+    bill: 90.0,
+    events: []
+  };
+
+  const PRESETS = {
+    "Planta eléctrica eficiente": { initial: 1800, newCost: 65 },
+    "Inversor y baterías":        { initial: 2500, newCost: 45 },
+    "Sistema solar con baterías": { initial: 6500, newCost: 25 },
+    "Otra alternativa":           { initial: 2000, newCost: 30 }
+  };
+
+  const DEMO_EVENTS = [
+    { date: "2026-11-03", dur: 4.0, area: "Refrigeración", imp: 95.0, notes: "Corte vespertino; planta operó 3.0 h, pérdida parcial de lácteos." },
+    { date: "2026-11-07", dur: 6.0, area: "Toda la instalación", imp: 140.0, notes: "Falla de circuito sectorial; planta encendida 5.0 h, caída de ventas." },
+    { date: "2026-11-11", dur: 3.5, area: "Punto de venta", imp: 65.0, notes: "Corte en hora pico; ventas perdidas antes de arrancar planta (2.0 h)." },
+    { date: "2026-11-15", dur: 8.0, area: "Refrigeración", imp: 210.0, notes: "Apagón nocturno prolongado; planta trabajó 6.5 h, merma en charcutería." },
+    { date: "2026-11-19", dur: 4.5, area: "Aire acondicionado", imp: 80.0, notes: "Corte al mediodía; planta cubrió cavas y cajas (4.0 h), menor afluencia." },
+    { date: "2026-11-22", dur: 5.0, area: "Toda la instalación", imp: 125.0, notes: "Racionamiento programado; planta encendida 4.5 h + compra de hielo." },
+    { date: "2026-11-26", dur: 6.0, area: "Refrigeración", imp: 155.0, notes: "Falla en subestación; planta operó 5.0 h, traslado de congelados." },
+    { date: "2026-11-29", dur: 3.0, area: "Iluminación", imp: 75.0, notes: "Corte nocturno; planta encendida 2.0 h, cierre anticipado del local." }
+  ];
+
+  function usd(v) {
+    return "$" + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function num(id) {
+    const val = parseFloat(document.getElementById(id).value);
+    return isFinite(val) && val >= 0 ? val : 0;
+  }
+
+  function monthlyRate(annualPct) {
+    const a = Math.max(0, annualPct) / 100;
+    return a > 0 ? Math.pow(1 + a, 1 / 12) - 1 : 0;
+  }
+
+  function npvMonthly(initial, net, months, annualPct) {
+    const rm = monthlyRate(annualPct);
+    if (rm === 0) return -initial + net * months;
+    let pv = 0;
+    for (let m = 1; m <= months; m++) pv += net / Math.pow(1 + rm, m);
+    return -initial + pv;
+  }
+
+  function getAutoSavings() {
+    const db = state.directBackup;
+    const cl = state.commercialLoss;
+    const bl = state.bill;
+    return {
+      "Planta eléctrica eficiente": +(db + 0.80 * cl).toFixed(2),
+      "Inversor y baterías":        +(db + 0.90 * cl).toFixed(2),
+      "Sistema solar con baterías": +(db + 0.90 * cl + 0.45 * bl).toFixed(2),
+      "Otra alternativa":           +(db + cl).toFixed(2)
+    };
+  }
+
+  function syncAutoSavings() {
+    const s = getAutoSavings();
+    const bannerHtml = `
+      <strong>⚡ Ahorros brutos calculados automáticamente desde tu Diagnóstico mensual:</strong><br>
+      • <strong>Planta eléctrica eficiente:</strong> ${usd(s["Planta eléctrica eficiente"])}/mes &nbsp;|&nbsp;
+      • <strong>Inversor y baterías:</strong> ${usd(s["Inversor y baterías"])}/mes &nbsp;|&nbsp;
+      • <strong>Sistema solar con baterías:</strong> ${usd(s["Sistema solar con baterías"])}/mes &nbsp;|&nbsp;
+      • <strong>Otra alternativa:</strong> ${usd(s["Otra alternativa"])}/mes
+    `;
+    document.getElementById("evalAutoBanner").innerHTML = bannerHtml;
+    document.getElementById("compAutoBanner").innerHTML = bannerHtml;
+
+    const currentOpt = document.getElementById("invOption").value;
+    document.getElementById("invSaving").value = s[currentOpt];
+    document.getElementById("cSave1").value = s["Planta eléctrica eficiente"];
+    document.getElementById("cSave2").value = s["Inversor y baterías"];
+    document.getElementById("cSave3").value = s["Sistema solar con baterías"];
+  }
+
+  function onChangeInvOption() {
+    const opt = document.getElementById("invOption").value;
+    const s = getAutoSavings();
+    const p = PRESETS[opt] || { initial: 2500, newCost: 45 };
+    document.getElementById("invInitial").value = p.initial;
+    document.getElementById("invSaving").value = s[opt];
+    document.getElementById("invNewCost").value = p.newCost;
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+    setTimeout(() => {
+      ["diagPlot", "evPlot", "invPlot", "compPlot"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.data) Plotly.Plots.resize(el);
+      });
+    }, 60);
+  }
+
+  function toggleGenerator() {
+    const hasGen = document.querySelector('input[name="hasGen"]:checked').value === "yes";
+    ["genHours", "litersHour", "fuelPrice", "maintCost"].forEach(id => {
+      const el = document.getElementById(id);
+      el.disabled = !hasGen;
+      if (!hasGen) el.value = id === "fuelPrice" ? "0.50" : "0";
+    });
+    document.getElementById("noGenAlert").style.display = hasGen ? "none" : "block";
+  }
+
+  function renderConclusion(targetId, badge, mainText, bulletsHtml, tone) {
+    document.getElementById(targetId).innerHTML = `
+      <div class="conclusion tone-${tone}">
+        <div class="conclusion-badge">🎯 ${badge}</div>
+        <div class="conclusion-main">${mainText}</div>
+        <div class="conclusion-bullets">${bulletsHtml}</div>
+      </div>
+    `;
+  }
+
+  function runDiagnosis() {
+    const biz = document.getElementById("bizName").value || "Empresa sin nombre";
+    const period = document.getElementById("refMonth").value + " " + document.getElementById("refYear").value;
+    const hasGen = document.querySelector('input[name="hasGen"]:checked').value === "yes";
+
+    const outage = num("outageHours");
+    const genH = hasGen ? num("genHours") : 0;
+    const litH = hasGen ? num("litersHour") : 0;
+    const fPrice = num("fuelPrice");
+    const maint = hasGen ? num("maintCost") : 0;
+    const other = num("otherCost");
+    const bill = num("elecBill");
+    const dmg = num("damagedInv");
+    const aff = num("affectedSales");
+    const rec = parseFloat(document.getElementById("recoveryPct").value) / 100;
+
+    const liters = genH * litH;
+    const fuelCost = liters * fPrice;
+    const directBackup = fuelCost + maint + other;
+    const unrecSales = aff * (1 - rec);
+    const commLoss = dmg + unrecSales;
+    const impact = directBackup + commLoss;
+    const totalEnergy = directBackup + bill;
+    const costPerHour = outage > 0 ? impact / outage : 0;
+
+    state.directBackup = directBackup;
+    state.commercialLoss = commLoss;
+    state.bill = bill;
+    syncAutoSavings();
+
+    const s = getAutoSavings();
+    document.getElementById("diagResultCard").style.display = "block";
+    document.getElementById("diagSummary").innerHTML = `
+      <h2>Resultados del diagnóstico: ${biz} (${period})</h2>
+      <table>
+        <thead><tr><th>Indicador del mes</th><th class="num">Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Horas sin servicio eléctrico</td><td class="num"><strong>${outage.toFixed(1)} h/mes</strong></td></tr>
+          <tr><td>Horas de uso del generador</td><td class="num">${genH.toFixed(1)} h/mes</td></tr>
+          <tr><td>Combustible estimado (${liters.toFixed(1)} L a ${usd(fPrice)}/L)</td><td class="num">${usd(fuelCost)}</td></tr>
+          <tr><td>Mantenimiento y reparaciones del generador</td><td class="num">${usd(maint)}</td></tr>
+          <tr><td>Otros costos de respaldo</td><td class="num">${usd(other)}</td></tr>
+          <tr><td><strong>Costos directos de respaldo</strong></td><td class="num"><strong>${usd(directBackup)}</strong></td></tr>
+          <tr><td>Inventario dañado por interrupciones</td><td class="num">${usd(dmg)}</td></tr>
+          <tr><td>Ingresos no recuperados (${(100 - rec*100).toFixed(0)}% de ${usd(aff)})</td><td class="num">${usd(unrecSales)}</td></tr>
+          <tr><td>Factura eléctrica mensual (referencial, servicio público)</td><td class="num">${usd(bill)}</td></tr>
+          <tr style="background:#f0fdfa;"><td><strong>IMPACTO ECONÓMICO TOTAL POR APAGONES</strong></td><td class="num"><strong>${usd(impact)} (${usd(costPerHour)}/h)</strong></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13.5px; color:#475569;"><strong>Gasto energético operativo total (factura + respaldo):</strong> ${usd(totalEnergy)}. Los ahorros brutos de las pestañas de inversión ya fueron actualizados.</p>
+    `;
+
+    const labels = ["Combustible", "Mantenimiento", "Otros respaldos", "Inventario dañado", "Ventas no recuperadas"];
+    const values = [fuelCost, maint, other, dmg, unrecSales];
+    const colors = ["#0d9488", "#14b8a6", "#f59e0b", "#ef4444", "#6366f1"];
+    const hasValues = values.reduce((a, b) => a + b, 0) > 0;
+
+    const traces = [
+      {
+        type: "pie",
+        labels: labels,
+        values: hasValues ? values : [1],
+        hole: 0.52,
+        domain: { x: [0.0, 0.42], y: [0.02, 0.88] },
+        marker: { colors: hasValues ? colors : ["#cbd5e1"], line: { color: "#ffffff", width: 2 } },
+        textinfo: hasValues ? "percent+label" : "none",
+        insidetextorientation: "radial",
+        hovertemplate: "<b>%{label}</b><br>Monto: $%{value:,.2f}<br>Participación: %{percent}<extra></extra>"
+      },
+      {
+        type: "bar",
+        x: ["Factura eléctrica<br>(base normal)", "Impacto total<br>por apagones", "Carga total<br>(factura + apagón)"],
+        y: [bill, impact, bill + impact],
+        xaxis: "x",
+        yaxis: "y",
+        marker: { color: ["#3b82f6", "#ef4444", "#0f766e"] },
+        text: [usd(bill), usd(impact), usd(bill + impact)],
+        textposition: "outside",
+        hovertemplate: "<b>%{x}</b><br>Monto: $%{y:,.2f}<extra></extra>"
+      }
+    ];
+
+    const maxBar = Math.max(bill + impact, 100);
+    Plotly.newPlot("diagPlot", traces, {
+      title: { text: `Panel Interactivo de Impacto Energético — ${biz} (${period})`, font: { size: 15 } },
+      xaxis: { domain: [0.54, 1.0] },
+      yaxis: { title: "USD / mes", range: [0, maxBar * 1.25], gridcolor: "#e2e8f0" },
+      annotations: [
+        {
+          text: `Composición del impacto (${usd(impact)})`,
+          x: 0.21, y: 0.98, xref: "paper", yref: "paper",
+          showarrow: false, font: { size: 13.5, color: "#1e293b" }
+        },
+        {
+          text: "Factura normal vs. Impacto por apagones",
+          x: 0.77, y: 0.98, xref: "paper", yref: "paper",
+          showarrow: false, font: { size: 13.5, color: "#1e293b" }
+        }
+      ],
+      showlegend: false,
+      height: 430,
+      margin: { t: 75, b: 55, l: 45, r: 25 }
+    }, { responsive: true });
+
+    let maxIdx = 0;
+    values.forEach((v, i) => { if (v > values[maxIdx]) maxIdx = i; });
+    const pctMax = impact > 0 ? (values[maxIdx] / impact * 100).toFixed(1) : "0.0";
+
+    if (impact === 0) {
+      renderConclusion("diagConclusion", `Conclusión del Diagnóstico · ${period}`,
+        `En ${period} no se registraron pérdidas económicas asociadas a interrupciones eléctricas.`,
+        `• Mantén el registro mensual activo para detectar variaciones futuras en el servicio.`, "blue");
+    } else if (!hasGen) {
+      renderConclusion("diagConclusion", `Conclusión del Diagnóstico · ${period}`,
+        `Sin planta eléctrica, los apagones generaron un impacto de ${usd(impact)} en ${period} (${usd(costPerHour)}/hora sin luz), concentrado en «${labels[maxIdx]}» (${pctMax}%).`,
+        `• <strong>Vulnerabilidad operativa:</strong> Al carecer de respaldo propio, el negocio absorbe pérdidas directas en inventario (${usd(dmg)}) y ventas no recuperadas (${usd(unrecSales)}).<br>• <strong>Siguiente paso automático:</strong> Revisa las pestañas <strong>🔋 Evaluar inversión</strong> y <strong>⚖️ Comparar alternativas</strong> con ahorros ya calculados (${usd(s["Inversor y baterías"])}/mes).`, "amber");
+    } else {
+      const ratio = bill > 0 ? (impact / bill).toFixed(1) + " veces" : "varias veces";
+      renderConclusion("diagConclusion", `Conclusión del Diagnóstico · ${period}`,
+        `Los apagones costaron ${usd(impact)} en ${period} (${usd(costPerHour)}/hora sin luz), lo que equivale a <strong>${ratio}</strong> su factura eléctrica normal (${usd(bill)}).`,
+        `• <strong>Principal drenaje financiero:</strong> El rubro <strong>${labels[maxIdx]}</strong> representa el <strong>${pctMax}%</strong> (${usd(values[maxIdx])}) del impacto total del mes.<br>• <strong>Siguiente paso automático:</strong> Ve a <strong>🔋 Evaluar inversión</strong> o <strong>⚖️ Comparar alternativas</strong>; el sistema ya estimó ahorros brutos de ${usd(s["Planta eléctrica eficiente"])}, ${usd(s["Inversor y baterías"])} y ${usd(s["Sistema solar con baterías"])}/mes.`,
+        impact > bill * 1.5 ? "red" : "teal");
+    }
+  }
+
+  function renderEventsTableAndPlot() {
+    const tbody = document.getElementById("evTableBody");
+    tbody.innerHTML = "";
+    let totalH = 0, totalI = 0;
+    const byArea = {};
+
+    state.events.forEach(ev => {
+      totalH += ev.dur;
+      totalI += ev.imp;
+      byArea[ev.area] = (byArea[ev.area] || 0) + ev.imp;
+      tbody.innerHTML += `
+        <tr>
+          <td>${ev.date}</td>
+          <td class="num">${ev.dur.toFixed(1)}</td>
+          <td>${ev.area}</td>
+          <td class="num">${usd(ev.imp)}</td>
+          <td>${ev.notes}</td>
+        </tr>
+      `;
+    });
+
+    if (state.events.length === 0) {
+      document.getElementById("evStatus").textContent = "No hay eventos registrados aún.";
+      document.getElementById("evPlot").style.display = "none";
+      document.getElementById("evConclusion").innerHTML = "";
+      return;
+    }
+
+    document.getElementById("evStatus").innerHTML =
+      `<strong>✅ Total acumulado:</strong> ${state.events.length} eventos · <strong>${totalH.toFixed(1)} horas</strong> sin servicio · Impacto total: <strong>${usd(totalI)}</strong>.`;
+
+    const plotEl = document.getElementById("evPlot");
+    plotEl.style.display = "block";
+    const xLabels = state.events.map(e => `${e.date} (${e.area})`);
+    const yImp = state.events.map(e => e.imp);
+    const yDur = state.events.map(e => e.dur);
+
+    Plotly.newPlot("evPlot", [
+      {
+        type: "bar",
+        x: xLabels,
+        y: yImp,
+        name: "Impacto económico (USD)",
+        marker: { color: "#0d9488" },
+        text: yImp.map(usd),
+        textposition: "outside",
+        hovertemplate: "<b>%{x}</b><br>Impacto: $%{y:,.2f}<extra></extra>"
+      },
+      {
+        type: "scatter",
+        mode: "lines+markers",
+        x: xLabels,
+        y: yDur,
+        yaxis: "y2",
+        name: "Duración (horas)",
+        line: { color: "#f59e0b", width: 3 },
+        marker: { size: 9, color: "#d97706" },
+        hovertemplate: "Duración: %{y:.1f} h<extra></extra>"
+      }
+    ], {
+      title: "Cronología Interactiva de Interrupciones: Impacto vs. Duración",
+      yaxis: { title: "Impacto (USD)", range: [0, Math.max(...yImp) * 1.28], gridcolor: "#e2e8f0" },
+      yaxis2: { title: "Duración (horas)", overlaying: "y", side: "right", range: [0, Math.max(...yDur) * 1.35] },
+      hovermode: "x unified",
+      legend: { orientation: "h", y: 1.12 },
+      height: 410,
+      margin: { t: 70, b: 70, l: 55, r: 55 }
+    }, { responsive: true });
+
+    let critArea = "", critVal = 0;
+    Object.entries(byArea).forEach(([k, v]) => { if (v > critVal) { critArea = k; critVal = v; } });
+    const avgHr = totalH > 0 ? totalI / totalH : 0;
+
+    renderConclusion("evConclusion", "Conclusión del Registro de Interrupciones",
+      `Se acumulan ${state.events.length} apagones con ${totalH.toFixed(1)} horas sin servicio y un impacto registrado de ${usd(totalI)} (${usd(avgHr)}/hora).`,
+      `• <strong>Área más vulnerable:</strong> <strong>${critArea}</strong> concentra la mayor pérdida acumulada (${usd(critVal)}).<br>• <strong>Conciliación mensual:</strong> Traslada estas <strong>${totalH.toFixed(1)} horas</strong> al Diagnóstico mensual para mantener consistencia entre pestañas.`,
+      "teal");
+  }
+
+  function addEventRow() {
+    state.events.push({
+      date: document.getElementById("evDate").value || "2026-11-03",
+      dur: num("evDur"),
+      area: document.getElementById("evArea").value,
+      imp: num("evImp"),
+      notes: document.getElementById("evNotes").value || ""
+    });
+    document.getElementById("evNotes").value = "";
+    renderEventsTableAndPlot();
+  }
+
+  function loadDemoEvents() {
+    state.events = DEMO_EVENTS.map(e => ({ ...e }));
+    renderEventsTableAndPlot();
+  }
+
+  function clearEvents() {
+    state.events = [];
+    renderEventsTableAndPlot();
+  }
+
+  function runInvestmentEval() {
+    const opt = document.getElementById("invOption").value;
+    const init = num("invInitial");
+    const sav = num("invSaving");
+    const ncost = num("invNewCost");
+    const months = parseInt(document.getElementById("invHorizon").value, 10);
+    const rate = num("invRate");
+
+    const net = sav - ncost;
+    const pb = net > 0 ? init / net : null;
+    const vpn = npvMonthly(init, net, months, rate);
+    const rm = monthlyRate(rate);
+
+    document.getElementById("invResultCard").style.display = "block";
+    document.getElementById("invSummary").innerHTML = `
+      <h2>Resultado de evaluación: ${opt}</h2>
+      <table>
+        <thead><tr><th>Variable financiera</th><th class="num">Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Inversión inicial (pago único)</td><td class="num">${usd(init)}</td></tr>
+          <tr><td>Ahorro bruto esperado</td><td class="num">${usd(sav)}/mes</td></tr>
+          <tr><td>Nuevos costos operativos</td><td class="num">${usd(ncost)}/mes</td></tr>
+          <tr><td><strong>Ahorro neto mensual libre</strong></td><td class="num"><strong>${usd(net)}/mes</strong></td></tr>
+          <tr><td>Recuperación simple (Payback)</td><td class="num"><strong>${pb !== null ? pb.toFixed(1) + " meses" : "No recupera"}</strong></td></tr>
+          <tr><td>Valor Presente Neto (VPN)</td><td class="num"><strong>${usd(vpn)}</strong></td></tr>
+          <tr><td>Horizonte y tasa equivalente</td><td class="num">${months} meses · ${rate.toFixed(1)}% anual (${(rm*100).toFixed(4)}% mensual)</td></tr>
+        </tbody>
+      </table>
+    `;
+
+    const xs = [], nom = [], disc = [];
+    let pvAcc = 0;
+    for (let m = 0; m <= months; m++) {
+      xs.push(m);
+      nom.push(-init + net * m);
+      if (m > 0) pvAcc += rm > 0 ? net / Math.pow(1 + rm, m) : net;
+      disc.push(-init + pvAcc);
+    }
+
+    const traces = [
+      {
+        type: "scatter", mode: "lines+markers", x: xs, y: nom,
+        name: "Flujo acumulado simple (Nominal)",
+        line: { color: "#0d9488", width: 3 },
+        fill: "tozeroy", fillcolor: "rgba(13, 148, 136, 0.08)",
+        hovertemplate: "Acumulado nominal: $%{y:,.2f}<extra></extra>"
+      },
+      {
+        type: "scatter", mode: "lines", x: xs, y: disc,
+        name: "Flujo acumulado descontado (VPN)",
+        line: { color: "#2563eb", width: 2.5, dash: "dash" },
+        hovertemplate: "VPN acumulado: $%{y:,.2f}<extra></extra>"
+      }
+    ];
+
+    if (pb !== null && pb <= months) {
+      traces.push({
+        type: "scatter", mode: "markers+text", x: [+pb.toFixed(1)], y: [0],
+        name: `Equilibrio (${pb.toFixed(1)}m)`,
+        marker: { size: 12, color: "#d97706", symbol: "diamond" },
+        text: [`Equilibrio: ${pb.toFixed(1)}m`],
+        textposition: "top left",
+        hovertemplate: `Punto de equilibrio: ${pb.toFixed(1)} meses<extra></extra>`
+      });
+    }
+
+    Plotly.newPlot("invPlot", traces, {
+      title: `Trayectoria Interactiva de Recuperación y Valor — ${opt}`,
+      xaxis: { title: "Meses transcurridos" },
+      yaxis: { title: "USD acumulados", gridcolor: "#e2e8f0" },
+      hovermode: "x unified",
+      legend: { orientation: "h", y: 1.12 },
+      height: 410,
+      margin: { t: 70, b: 50, l: 60, r: 25 }
+    }, { responsive: true });
+
+    if (net <= 0) {
+      renderConclusion("invConclusion", `Conclusión de Evaluación · ${opt}`,
+        `Inversión NO viable operativamente: los nuevos costos (${usd(ncost)}/mes) igualan o superan el ahorro esperado (${usd(sav)}/mes).`,
+        `• Para ser rentable, el ahorro neto mensual debe ser estrictamente mayor a $0.`, "red");
+    } else if (vpn > 0 && pb !== null && pb <= months) {
+      renderConclusion("invConclusion", `Conclusión de Evaluación · ${opt}`,
+        `Inversión FINANCIERAMENTE VIABLE: «${opt}» recupera los ${usd(init)} en ${pb.toFixed(1)} meses y genera ${usd(vpn)} de valor neto (VPN positivo).`,
+        `• <strong>Flujo libre mensual:</strong> Libera <strong>${usd(net)}/mes</strong> netos.<br>• <strong>Criterio de decisión:</strong> Supera la tasa de descuento exigida (${rate.toFixed(1)}% anual) dentro de los ${months} meses.`, "teal");
+    } else {
+      renderConclusion("invConclusion", `Conclusión de Evaluación · ${opt}`,
+        `Inversión NO alcanza la rentabilidad exigida: el VPN es negativo (${usd(vpn)}) en un horizonte de ${months} meses.`,
+        `• Aunque genera ${usd(net)}/mes netos, al descontar el valor del dinero en el tiempo al ${rate.toFixed(1)}% anual no cubre la inversión inicial de ${usd(init)}.`, "amber");
+    }
+  }
+
+  function runComparison() {
+    const months = parseInt(document.getElementById("compHorizon").value, 10);
+    const rate = num("compRate");
+    const items = [1, 2, 3].map(i => {
+      const name = document.getElementById("cName" + i).value || `Alternativa ${i}`;
+      const cost = num("cCost" + i);
+      const save = num("cSave" + i);
+      const ncost = num("cNew" + i);
+      const net = save - ncost;
+      const pb = net > 0 ? cost / net : null;
+      const vpn = npvMonthly(cost, net, months, rate);
+      return { name, cost, save, net, pb, vpn, totalFlow: net * months };
+    });
+
+    document.getElementById("compResultCard").style.display = "block";
+    const tbody = document.getElementById("compTableBody");
+    tbody.innerHTML = items.map(it => `
+      <tr>
+        <td><strong>${it.name}</strong></td>
+        <td class="num">${usd(it.cost)}</td>
+        <td class="num">${usd(it.save)}/mes</td>
+        <td class="num"><strong>${usd(it.net)}/mes</strong></td>
+        <td class="num">${it.pb !== null ? it.pb.toFixed(1) + " meses" : "No recupera"}</td>
+        <td class="num" style="color:${it.vpn > 0 ? '#0f766e' : '#b91c1c'};"><strong>${usd(it.vpn)}</strong></td>
+      </tr>
+    `).join("");
+
+    Plotly.newPlot("compPlot", [
+      {
+        type: "bar",
+        x: items.map(i => i.name),
+        y: items.map(i => i.vpn),
+        xaxis: "x", yaxis: "y",
+        marker: { color: items.map(i => i.vpn > 0 ? "#0d9488" : "#ef4444") },
+        text: items.map(i => usd(i.vpn)),
+        textposition: "outside",
+        name: "VPN (USD)",
+        hovertemplate: "<b>%{x}</b><br>VPN: $%{y:,.2f}<extra></extra>",
+        showlegend: false
+      },
+      {
+        type: "bar",
+        x: items.map(i => i.name),
+        y: items.map(i => i.cost),
+        xaxis: "x2", yaxis: "y2",
+        marker: { color: "#64748b" },
+        name: "Inversión inicial",
+        hovertemplate: "Inversión: $%{y:,.2f}<extra></extra>"
+      },
+      {
+        type: "bar",
+        x: items.map(i => i.name),
+        y: items.map(i => i.totalFlow),
+        xaxis: "x2", yaxis: "y2",
+        marker: { color: "#2563eb" },
+        name: `Ahorro neto en ${months}m`,
+        hovertemplate: `Ahorro neto (${months}m): $%{y:,.2f}<extra></extra>`
+      }
+    ], {
+      title: { text: `Comparación Financiera de Alternativas (${months} meses · Tasa: ${rate.toFixed(1)}% anual)`, font: { size: 15 } },
+      barmode: "group",
+      xaxis: { domain: [0.0, 0.43] },
+      yaxis: { title: "VPN (USD)", range: [Math.min(0, ...items.map(i => i.vpn)) * 1.25, Math.max(100, ...items.map(i => i.vpn)) * 1.25], gridcolor: "#e2e8f0" },
+      xaxis2: { domain: [0.55, 1.0], anchor: "y2" },
+      yaxis2: { title: "USD", range: [0, Math.max(100, ...items.map(i => i.cost), ...items.map(i => i.totalFlow)) * 1.24], anchor: "x2", gridcolor: "#e2e8f0" },
+      annotations: [
+        {
+          text: `Valor Presente Neto — VPN (${months} meses)`,
+          x: 0.215, y: 1.03, xref: "paper", yref: "paper",
+          showarrow: false, font: { size: 13.5, color: "#1e293b" }
+        },
+        {
+          text: "Inversión Inicial vs. Ahorro Neto Acumulado",
+          x: 0.775, y: 1.03, xref: "paper", yref: "paper",
+          showarrow: false, font: { size: 13.5, color: "#1e293b" }
+        }
+      ],
+      legend: { orientation: "h", x: 0.55, y: 1.15 },
+      height: 440,
+      margin: { t: 90, b: 50, l: 60, r: 25 }
+    }, { responsive: true });
+
+    const best = [...items].sort((a, b) => b.vpn - a.vpn)[0];
+    const viables = items.filter(i => i.vpn > 0).length;
+    const bestPbStr = best.pb !== null ? best.pb.toFixed(1) + " meses" : "No recupera";
+
+    if (viables === 0) {
+      renderConclusion("compConclusion", "Conclusión de la Comparación",
+        `Ninguna de las tres alternativas logra un VPN positivo bajo ${months} meses y tasa de ${rate.toFixed(1)}% anual.`,
+        `• La opción menos desfavorable es <strong>${best.name}</strong> (VPN: ${usd(best.vpn)}).`, "red");
+    } else {
+      renderConclusion("compConclusion", "Conclusión de la Comparación",
+        `La mejor alternativa financiera es «${best.name}», con el mayor VPN (${usd(best.vpn)}) y recuperación en ${bestPbStr}.`,
+        `• <strong>Desempeño clave:</strong> Inversión inicial de <strong>${usd(best.cost)}</strong>, ahorro bruto de <strong>${usd(best.save)}/mes</strong> y flujo neto libre de <strong>${usd(best.net)}/mes</strong>.<br>• <strong>Opciones rentables:</strong> ${viables} de las 3 alternativas crean valor positivo (VPN > $0).`, "teal");
+    }
+  }
+
+  function loadFullDemo() {
+    document.getElementById("bizName").value = "Minimarket La Esquina";
+    document.getElementById("refMonth").value = "Noviembre";
+    document.getElementById("refYear").value = "2026";
+    document.querySelector('input[name="hasGen"][value="yes"]').checked = true;
+    toggleGenerator();
+    document.getElementById("outageHours").value = "40";
+    document.getElementById("genHours").value = "32";
+    document.getElementById("litersHour").value = "2.50";
+    document.getElementById("fuelPrice").value = "0.50";
+    document.getElementById("maintCost").value = "45";
+    document.getElementById("otherCost").value = "20";
+    document.getElementById("elecBill").value = "90";
+    document.getElementById("damagedInv").value = "180";
+    document.getElementById("affectedSales").value = "880";
+    document.getElementById("recoveryPct").value = "25";
+    document.getElementById("recLabel").textContent = "25%";
+
+    runDiagnosis();
+    loadDemoEvents();
+    runInvestmentEval();
+    runComparison();
+  }
+
+  function resetAll() {
+    document.getElementById("bizName").value = "Minimarket Demo";
+    ["outageHours", "genHours", "maintCost", "otherCost", "elecBill", "damagedInv", "affectedSales"].forEach(id => {
+      document.getElementById(id).value = "0";
+    });
+    document.getElementById("litersHour").value = "2.00";
+    document.getElementById("fuelPrice").value = "0.50";
+    document.getElementById("recoveryPct").value = "0";
+    document.getElementById("recLabel").textContent = "0%";
+    document.getElementById("diagResultCard").style.display = "none";
+    document.getElementById("invResultCard").style.display = "none";
+    document.getElementById("compResultCard").style.display = "none";
+    clearEvents();
+  }
+
+  // Inicializar banners automáticos al cargar
+  syncAutoSavings();
+</script>
+</body>
+</html>
